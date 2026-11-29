@@ -15,7 +15,6 @@ pm2 save
 (cd client && npm ci && VITE_API_URL="https://api.$DOMAIN/api" VITE_ADMIN_URL="https://admin.$DOMAIN" npm run build)
 rsync -a --delete client/dist/ /var/www/passkru/client/
 
-(cd adminDashboard && npm ci && VITE_API_URL="https://api.$DOMAIN/api" VITE_CLIENT_URL="https://app.$DOMAIN" \
-  VITE_SUPABASE_URL="${VITE_SUPABASE_URL:?}" VITE_SUPABASE_ANON_KEY="${VITE_SUPABASE_ANON_KEY:?}" npm run build)
+(cd adminDashboard && npm ci && VITE_API_URL="https://api.$DOMAIN/api" VITE_CLIENT_URL="https://app.$DOMAIN" npm run build)
 rsync -a --delete adminDashboard/dist/ /var/www/passkru/admin/
 echo "Deployed."

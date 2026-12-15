@@ -1,0 +1,60 @@
+# Routes -> /etc/traefik/dynamic.yml. With a real domain, replace 157-10-73-38.sslip.io.
+http:
+  routers:
+    app:
+      rule: "Host(`app.157-10-73-38.sslip.io`)"
+      entryPoints: [websecure]
+      service: app
+      middlewares: [security]
+      tls: { certResolver: letsencrypt }
+    app-assets:
+      rule: "Host(`app.157-10-73-38.sslip.io`) && PathPrefix(`/assets/`)"
+      entryPoints: [websecure]
+      service: app
+      middlewares: [long-cache, security]
+      tls: { certResolver: letsencrypt }
+    admin:
+      rule: "Host(`admin.157-10-73-38.sslip.io`)"
+      entryPoints: [websecure]
+      service: admin
+      middlewares: [security, noindex]
+      tls: { certResolver: letsencrypt }
+    admin-assets:
+      rule: "Host(`admin.157-10-73-38.sslip.io`) && PathPrefix(`/assets/`)"
+      entryPoints: [websecure]
+      service: admin
+      middlewares: [long-cache, security, noindex]
+      tls: { certResolver: letsencrypt }
+    api:
+      rule: "Host(`api.157-10-73-38.sslip.io`)"
+      entryPoints: [websecure]
+      service: api
+      tls: { certResolver: letsencrypt }
+  middlewares:
+    long-cache:
+      headers:
+        customResponseHeaders:
+          Cache-Control: "public, max-age=31536000, immutable"
+    security:
+      headers:
+        customResponseHeaders:
+          X-Frame-Options: "DENY"
+          X-Content-Type-Options: "nosniff"
+          Referrer-Policy: "strict-origin-when-cross-origin"
+          Permissions-Policy: "camera=(), microphone=(), geolocation=(), payment=()"
+          Strict-Transport-Security: "max-age=31536000; includeSubDomains"
+          Content-Security-Policy-Report-Only: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.157-10-73-38.sslip.io https://*.supabase.co https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src 'self' blob: https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    noindex:
+      headers:
+        customResponseHeaders:
+          X-Robots-Tag: "noindex, nofollow"
+  services:
+    app:
+      loadBalancer:
+        servers: [{ url: "http://127.0.0.1:8080" }]
+    admin:
+      loadBalancer:
+        servers: [{ url: "http://127.0.0.1:8081" }]
+    api:
+      loadBalancer:
+        servers: [{ url: "http://127.0.0.1:5000" }]
